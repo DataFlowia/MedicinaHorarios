@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DATAFLOW IA - Agenda de Fármacos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1>🏥 DATAFLOW IA</h1>
+                    <p class="subtitle">Agenda de Fármacos</p>
+                </div>
+                <div class="user-status">
+                    <span class="status status--success">💾 Modo Local</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Sección 1: Identificación del Paciente -->
+        <section class="card section-patient">
+            <div class="card__header">
+                <h2>👤 Identificación del Paciente</h2>
+                <button class="btn btn--primary btn--sm" onclick="openPatientModal()">📝 Editar Datos</button>
+            </div>
+            <div class="card__body">
+                <div id="patientSummary" class="patient-summary">
+                    <p><strong>Paciente:</strong> <span id="summaryNombre">-</span></p>
+                    <p><strong>Edad:</strong> <span id="summaryEdad">-</span> años</p>
+                    <p><strong>RUT:</strong> <span id="summaryDocumento">-</span></p>
+                    <p><strong>Teléfono:</strong> <span id="summaryTelefono">-</span></p>
+                    <p><strong>Email:</strong> <span id="summaryEmail">-</span></p>
+                    <p><strong>Contacto de Emergencia:</strong> <span id="summaryContacto">-</span> (<span id="summaryRelacion">-</span>)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 2: Medicamentos -->
+        <section class="card section-medications">
+            <div class="card__header">
+                <h2>💊 Gestión de Medicamentos</h2>
+                <button class="btn btn--primary btn--sm" onclick="openMedicationModal()">➕ Agregar Medicamento</button>
+            </div>
+            <div class="card__body">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha Inicio</th>
+                                <th>Medicamento</th>
+                                <th>Dosis</th>
+                                <th>Frecuencia</th>
+                                <th>Vía</th>
+                                <th>Fecha Fin</th>
+                                <th>Nota</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicationsTableBody">
+                            <tr>
+                                <td colspan="9" class="empty-state">No hay medicamentos registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 3: Alimentación e Hidratación -->
+        <section class="card section-nutrition">
+            <div class="card__header">
+                <h2>🍽️ Alimentación e Hidratación</h2>
+            </div>
+            <div class="card__body">
+                <div class="nutrition-grid">
+                    <div class="nutrition-card">
+                        <h3>🍴 Alimentación</h3>
+                        <div class="form-group">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" id="alimentacionFecha" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sesión</label>
+                            <select id="alimentacionSesion" class="form-control">
+                                <option value="Desayuno">Desayuno</option>
+                                <option value="Almuerzo">Almuerzo</option>
+                                <option value="Cena">Cena</option>
+                                <option value="Colación">Colación</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cantidad (%)</label>
+                            <input type="number" id="alimentacionCantidad" class="form-control" min="0" max="100" placeholder="0-100">
+                        </div>
+                        <button class="btn btn--primary btn--full-width" onclick="addAlimentacion()">✅ Registrar</button>
+                        <div class="table-container mt-16">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Sesión</th>
+                                        <th>Cantidad</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alimentacionTableBody">
+                                    <tr>
+                                        <td colspan="4" class="empty-state">Sin registros</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="nutrition-card">
+                        <h3>💧 Hidratación</h3>
+                        <div class="form-group">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" id="hidratacionFecha" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cantidad (ml)</label>
+                            <input type="number" id="hidratacionCantidad" class="form-control" min="0" placeholder="Ej: 250">
+                        </div>
+                        <button class="btn btn--primary btn--full-width" onclick="addHidratacion()">✅ Registrar</button>
+                        <div class="table-container mt-16">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Cantidad (ml)</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hidratacionTableBody">
+                                    <tr>
+                                        <td colspan="3" class="empty-state">Sin registros</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 4: Signos Vitales -->
+        <section class="card section-vitals">
+            <div class="card__header">
+                <h2>❤️ Signos Vitales</h2>
+                <button class="btn btn--primary btn--sm" onclick="openVitalsModal()">➕ Registrar Signos</button>
+            </div>
+            <div class="card__body">
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h4>📊 Presión Arterial (Últimos 7 días)</h4>
+                        <canvas id="chartPresion" style="max-height: 200px;"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h4>🌡️ Temperatura (Últimos 7 días)</h4>
+                        <canvas id="chartTemperatura" style="max-height: 200px;"></canvas>
+                    </div>
+                </div>
+                <div class="table-container mt-16">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Presión (mmHg)</th>
+                                <th>FC (bpm)</th>
+                                <th>Temp (°C)</th>
+                                <th>SpO2 (%)</th>
+                                <th>HGT (mg/dL)</th>
+                                <th>Observaciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vitalsTableBody">
+                            <tr>
+                                <td colspan="9" class="empty-state">No hay registros de signos vitales</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 5: Generar Informe -->
+        <section class="card section-report">
+            <div class="card__header">
+                <h2>📄 Generar Informe Médico</h2>
+            </div>
+            <div class="card__body">
+                <p class="mb-16">Genera un informe completo con toda la información del paciente, medicamentos y signos vitales.</p>
+                <button class="btn btn--primary btn--lg btn--full-width" onclick="openReportModal()">📋 Ver &amp; Generar Informe Completo</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Editar Paciente -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>👤 Datos del Paciente</h3>
+                <button class="close-btn" onclick="closePatientModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nombre Completo *</label>
+                    <input type="text" id="patientNombre" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Edad *</label>
+                    <input type="number" id="patientEdad" class="form-control" min="0" max="120" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">RUT/Documento *</label>
+                    <input type="text" id="patientDocumento" class="form-control" placeholder="Ej: 12.345.678-9" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Teléfono</label>
+                    <input type="tel" id="patientTelefono" class="form-control" placeholder="+56912345678">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="patientEmail" class="form-control" placeholder="ejemplo@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contacto de Emergencia</label>
+                    <input type="text" id="patientContacto" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Relación</label>
+                    <input type="text" id="patientRelacion" class="form-control" placeholder="Ej: Hijo/a, Cónyuge">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closePatientModal()">Cancelar</button>
+                <button class="btn btn--primary" onclick="savePatient()">✅ Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Medicamento -->
+    <div id="medicationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="medicationModalTitle">💊 Agregar Medicamento</h3>
+                <button class="close-btn" onclick="closeMedicationModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="medicationId">
+                <div class="form-group">
+                    <label class="form-label">Medicamento *</label>
+                    <input type="text" id="medicationNombre" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Dosis *</label>
+                    <input type="text" id="medicationDosis" class="form-control" placeholder="Ej: 500 mg" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Frecuencia *</label>
+                    <input type="text" id="medicationFrecuencia" class="form-control" placeholder="Ej: 2 veces al día" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Vía de Administración *</label>
+                    <select id="medicationVia" class="form-control" required>
+                        <option value="Oral">Oral</option>
+                        <option value="Intravenosa">Intravenosa</option>
+                        <option value="Intramuscular">Intramuscular</option>
+                        <option value="Subcutánea">Subcutánea</option>
+                        <option value="Tópica">Tópica</option>
+                        <option value="Inhalatoria">Inhalatoria</option>
+                        <option value="Rectal">Rectal</option>
+                        <option value="Oftálmica">Oftálmica</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha Inicio *</label>
+                    <input type="date" id="medicationFechaInicio" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha Fin</label>
+                    <input type="date" id="medicationFechaFin" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nota</label>
+                    <textarea id="medicationNota" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select id="medicationEstado" class="form-control">
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                        <option value="Suspendido">Suspendido</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closeMedicationModal()">Cancelar</button>
+                <button class="btn btn--primary" onclick="saveMedication()">✅ Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Signos Vitales -->
+    <div id="vitalsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="vitalsModalTitle">❤️ Registrar Signos Vitales</h3>
+                <button class="close-btn" onclick="closeVitalsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="vitalsId">
+                <div class="form-group">
+                    <label class="form-label">Fecha *</label>
+                    <input type="date" id="vitalsFecha" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora *</label>
+                    <input type="time" id="vitalsHora" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Presión Sistólica (mmHg)</label>
+                    <input type="number" id="vitalsSistolica" class="form-control" min="0" placeholder="Ej: 120">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Presión Diastólica (mmHg)</label>
+                    <input type="number" id="vitalsDiastolica" class="form-control" min="0" placeholder="Ej: 80">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Frecuencia Cardíaca (bpm)</label>
+                    <input type="number" id="vitalsFrecuencia" class="form-control" min="0" placeholder="Ej: 72">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Temperatura (°C)</label>
+                    <input type="number" id="vitalsTemperatura" class="form-control" step="0.1" min="0" placeholder="Ej: 36.5">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Saturación de Oxígeno (%)</label>
+                    <input type="number" id="vitalsOxigeno" class="form-control" min="0" max="100" placeholder="Ej: 98">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">HGT/Glicemia (mg/dL)</label>
+                    <input type="number" id="vitalsHGT" class="form-control" min="0" placeholder="Ej: 110">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Observaciones</label>
+                    <textarea id="vitalsObservaciones" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closeVitalsModal()">Cancelar</button>
+                <button class="btn btn--primary" onclick="saveVitals()">✅ Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Informe -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📄 Informe Médico Completo</h3>
+                <button class="close-btn" onclick="closeReportModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reportContent" class="report-content">
+                    <!-- Contenido generado dinámicamente -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--secondary" onclick="closeReportModal()">Cerrar</button>
+                <button class="btn btn--primary" onclick="exportToExcel()">📊 Exportar a Excel</button>
+                <button class="btn btn--primary" onclick="exportToWord()">📝 Exportar a Word</button>
+                <button class="btn btn--primary" onclick="exportToPDF()">📄 Exportar a PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>&copy; 2025 DATAFLOW IA - Sistema de Gestión Médica</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
